@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const AGENT_PATH = fileURLToPath(new URL('./scripts/agent.ps1', import.meta.url));
 const SETTINGS_PATH = join(homedir(), '.dsh', 'dsh-lit-shot', 'settings.json');
 const DEFAULT_HOTKEY = 'Alt+A';
+const THEMES = new Set(['auto', 'light', 'dark']);
 const MAX_EDGE = 1920;
 const CAPTURE_TIMEOUT_MS = 180_000;
 const RESTART_DELAYS_MS = [500, 1_000, 2_000, 5_000];
@@ -99,6 +100,7 @@ export function apply(ctx) {
   let disposed = false;
   let ready = false;
   let hotkey = DEFAULT_HOTKEY;
+  let theme = 'auto';
   let registeredHotkey = '';
   let pendingSpec = '';
   let hotkeyOk = false;
@@ -188,6 +190,14 @@ export function apply(ctx) {
       case 'focus':
         lastFocus = { ok: event.ok === true, hwnd: Number(event.hwnd) || 0, at: Date.now() };
         break;
+      case 'theme': {
+        const value = typeof event.theme === 'string' ? event.theme : '';
+        if (THEMES.has(value)) {
+          theme = value;
+          void saveSettings();
+        }
+        break;
+      }
       case 'error':
         lastError = typeof event.error === 'string' ? event.error : 'unknown error';
         break;
@@ -214,7 +224,7 @@ export function apply(ctx) {
     const proc = spawn(POWERSHELL, [
       '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass',
       '-File', AGENT_PATH, '-Hotkey', hotkey, '-MaxEdge', String(MAX_EDGE),
-      '-DshPid', String(process.pid),
+      '-DshPid', String(process.pid), '-Theme', theme,
     ], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     child = proc;
     ready = false;
@@ -261,21 +271,22 @@ export function apply(ctx) {
     });
   }
 
-  /** Persist the hotkey preference. */
+  /** Persist the hotkey and theme preferences. */
   async function saveSettings() {
     try {
       await mkdir(dirname(SETTINGS_PATH), { recursive: true });
-      await writeFile(SETTINGS_PATH, `${JSON.stringify({ hotkey }, null, 2)}\n`, 'utf8');
+      await writeFile(SETTINGS_PATH, `${JSON.stringify({ hotkey, theme }, null, 2)}\n`, 'utf8');
     } catch {
       /* a read-only profile keeps the in-memory value */
     }
   }
 
-  /** Load the persisted hotkey preference, if any. */
+  /** Load the persisted hotkey and theme preferences, if any. */
   async function loadSettings() {
     try {
       const parsed = JSON.parse(await readFile(SETTINGS_PATH, 'utf8'));
       if (typeof parsed.hotkey === 'string' && parsed.hotkey.trim() !== '') hotkey = parsed.hotkey.trim();
+      if (typeof parsed.theme === 'string' && THEMES.has(parsed.theme)) theme = parsed.theme;
     } catch {
       /* first run */
     }
@@ -432,6 +443,7 @@ export function apply(ctx) {
       hotkeyOk,
       error: hotkeyError,
       agent: ready,
+      theme,
       defaultHotkey: DEFAULT_HOTKEY,
       focus: lastFocus,
     });
@@ -446,22 +458,42 @@ export function apply(ctx) {
     if (!guard(req, res, 'POST')) return;
     const body = await readJsonBody(req);
     const spec = typeof body.hotkey === 'string' ? body.hotkey.trim() : '';
-    if (spec === '' || spec.length > 40) {
+    const requestedTheme = typeof body.theme === 'string' ? body.theme.trim() : '';
+    if (spec === '' && requestedTheme === '') {
+      sendJson(res, 400, { ok: false, error: '没有可保存的设置' });
+      return;
+    }
+    if (spec.length > 40) {
       sendJson(res, 400, { ok: false, error: '快捷键为空' });
+      return;
+    }
+    if (requestedTheme !== '' && !THEMES.has(requestedTheme)) {
+      sendJson(res, 400, { ok: false, error: '主题无效' });
       return;
     }
     if (!ready) {
       sendJson(res, 503, { ok: false, error: '截屏进程尚未就绪' });
       return;
     }
-    const result = await applyHotkey(spec);
-    if (result.ok) {
+    if (spec !== '') {
+      const result = await applyHotkey(spec);
+      if (!result.ok) {
+        sendJson(res, 200, {
+          ok: false,
+          error: result.error,
+          hotkey: registeredHotkey === '' ? hotkey : registeredHotkey,
+          theme,
+        });
+        return;
+      }
       hotkey = spec;
-      await saveSettings();
-      sendJson(res, 200, { ok: true, hotkey: spec });
-      return;
     }
-    sendJson(res, 200, { ok: false, error: result.error, hotkey: registeredHotkey === '' ? hotkey : registeredHotkey });
+    if (requestedTheme !== '') {
+      theme = requestedTheme;
+      command(`theme ${theme}`);
+    }
+    await saveSettings();
+    sendJson(res, 200, { ok: true, hotkey: registeredHotkey === '' ? hotkey : registeredHotkey, theme });
   }
 
   /**
@@ -534,3 +566,5 @@ export function apply(ctx) {
     };
   });
 }
+
+// 1.3.1: ink-centred text, DPI-consistent layout, selection-width toolbar wrapping and 1px alignment.

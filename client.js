@@ -28,9 +28,9 @@ window.__ModuleLoader__.load({
     const DICT = {
       zh: {
         "button.label": "截图",
-        "button.title": "截图（{hotkey}）· 右键设置快捷键",
-        "status.busy": "正在截屏…请框选区域",
-        "status.inserted": "已插入截图",
+        "button.title": "截图（{hotkey}）· 单击窗口或拖动框选 · 右键设置快捷键",
+        "status.busy": "正在截屏…拖动框选或单击窗口，完成后按 Enter / ✓",
+        "status.inserted": "已插入截图（同时复制到剪贴板）",
         "status.cancelled": "已取消截图",
         "status.failed": "截图失败：",
         "status.copied": "无法插入输入框，图片已复制到剪贴板",
@@ -43,13 +43,13 @@ window.__ModuleLoader__.load({
         "menu.saved": "已保存",
         "menu.failed": "保存失败：",
         "menu.off": "未注册",
-        "menu.hint": "点按钮即可框选截图；框选时按 Esc 或右键取消",
+        "menu.hint": "单击窗口直接选中整窗；拖动框选后可用工具栏标注，选区可拖动/八向缩放；工具栏右侧切换浅色/深色；Enter 完成，Esc 返回/取消",
       },
       en: {
         "button.label": "Screenshot",
-        "button.title": "Screenshot ({hotkey}) · right-click for the shortcut",
-        "status.busy": "Capturing… drag a region",
-        "status.inserted": "Screenshot inserted",
+        "button.title": "Screenshot ({hotkey}) · click a window or drag a region · right-click for the shortcut",
+        "status.busy": "Capturing… drag a region or click a window, then press Enter / ✓",
+        "status.inserted": "Screenshot inserted (also copied to the clipboard)",
         "status.cancelled": "Capture cancelled",
         "status.failed": "Capture failed: ",
         "status.copied": "Could not reach the composer; the picture is on the clipboard",
@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
         "menu.saved": "Saved",
         "menu.failed": "Could not save: ",
         "menu.off": "Not registered",
-        "menu.hint": "Click the button to pick a region; Esc or right-click cancels",
+        "menu.hint": "Click a window to select it whole; drag a region and annotate it, move or resize the box; the toolbar's right side switches light/dark; Enter finishes, Esc goes back/cancels",
       },
     };
 

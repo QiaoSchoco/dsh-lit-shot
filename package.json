@@ -1,7 +1,7 @@
 {
   "name": "dsh-lit-shot",
-  "version": "1.1.0",
-  "description": "Screenshot button for the DSH composer: drag a region on screen and the picture lands in the draft as a normal image attachment. Ships a global hotkey and a customisable shortcut. Windows only.",
+  "version": "1.3.1",
+  "description": "Screenshot button for the DSH composer: click a window to snap it or drag a region, annotate it with shapes, text and mosaic, move or resize the selection, and the picture lands in the draft as a normal image attachment. Apple-style overlay with light/dark themes, a global hotkey and a customisable shortcut. Windows only.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -16,11 +16,13 @@
     "dsh",
     "dsh-plugin",
     "screenshot",
+    "snip",
+    "annotation",
     "composer",
     "windows"
   ],
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.3.0-0 || >=0.2.1-rc.1 <0.3.0-0"
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "exports": {
     ".": "./index.js",
@@ -34,6 +36,7 @@
     "client.js",
     "cordis.patch.yml",
     "scripts/agent.ps1",
+    "scripts/overlay.cs",
     "locale/*.json",
     "icon.svg",
     "icon.png",

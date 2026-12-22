@@ -1,5 +1,11 @@
 {
   "screenshots": [
-    "screenshots/composer.png"
+    "screenshots/composer.png",
+    "screenshots/overlay.png",
+    "screenshots/overlay-light.png",
+    "screenshots/hover.png",
+    "screenshots/hover-light.png",
+    "screenshots/hint.png",
+    "screenshots/hint-light.png"
   ]
 }
