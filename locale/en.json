@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Screenshot to composer",
-    "description": "A scissors button in the composer tool row: click it, drag a region anywhere on screen, and the picture lands in the composer as an ordinary image attachment. A customizable global shortcut (Alt+A by default) captures from any window, so the draft is already waiting when you come back to DSH."
+    "description": "A screenshot button in the composer tool row: click a window to snap it whole or drag a region, then annotate it (rectangle, ellipse, arrow, pen, highlight, text, mosaic) and move or resize the selection. The picture lands in the composer as an ordinary image attachment and on the clipboard. Customizable global shortcut (Alt+A by default) and an Apple-style light/dark theme."
   }
 }
